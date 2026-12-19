@@ -1,0 +1,19 @@
+{
+  "name": "نشرة الأسعار اليومية",
+  "short_name": "نشرة الأسعار",
+  "description": "أسعار الصرف والذهب والمحروقات والخبز في سوريا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6fafb",
+  "theme_color": "#f6fafb",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

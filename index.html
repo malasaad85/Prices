@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نشرة الأسعار</title>
+<meta name="theme-color" content="#f6fafb">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نشرة الأسعار">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root { --bg: #f6fafb; --ink: #14282f; --accent: #0a7c82; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17222a; --ink: #f2f7f8; --accent: #5fd0d3; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  .cover { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--bg); }
+  .cover[hidden] { display: none; }
+  .spinner { width: 34px; height: 34px; margin: auto; border: 4px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); border-radius: 50%; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  button { min-height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 700; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+</style>
+</head>
+<body>
+<iframe id="app" title="نشرة الأسعار" allow="clipboard-write; web-share; fullscreen"
+  referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+<div class="cover" id="loading" role="status"><div class="spinner" aria-hidden="true"></div><p>جاري فتح النشرة…</p></div>
+<div class="cover" id="offline" role="alert" hidden>
+  <p>لا يوجد اتصال بالإنترنت.<br>تحتاج النشرة إلى الاتصال لعرض أحدث الأسعار.</p>
+  <button type="button" id="retry">إعادة المحاولة</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // رابط تطبيق Google Apps Script المنشور
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbzVQSQr8dLWLDEksRE-FwPxq3NxNrrE0dm6EEEd7fec9o2CmzhCzWgGsFVMFTiZOswb/exec';
+
+  var frame = document.getElementById('app');
+  var loading = document.getElementById('loading');
+  var offline = document.getElementById('offline');
+  var loaded = false;
+
+  function open() {
+    if (!navigator.onLine) {
+      loading.hidden = true;
+      offline.hidden = false;
+      return;
+    }
+    offline.hidden = true;
+    loading.hidden = false;
+    loaded = false;
+    frame.src = APP_URL;
+  }
+
+  frame.addEventListener('load', function () { loaded = true; loading.hidden = true; });
+  document.getElementById('retry').onclick = open;
+  window.addEventListener('online', function () { if (!loaded) open(); });
+  window.addEventListener('offline', function () { if (!loaded) open(); });
+
+  // يعيد تحميل النشرة عند الرجوع للتطبيق بعد غياب طويل، لتظهر أحدث الأسعار
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000) open();
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  open();
+})();
+</script>
+</body>
+</html>
