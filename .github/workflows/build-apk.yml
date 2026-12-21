@@ -95,7 +95,9 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           RES=android-app/android/app/src/main/res
-          MAGICK=$(command -v magick || command -v convert)
+          # ImageMagick غير مضمون على كل الأجهزة، فإن غاب ننسخ الأيقونة كما هي (أندرويد يصغّرها بنفسه)
+          MAGICK=$(command -v magick || command -v convert || true)
+          if [ -z "$MAGICK" ]; then echo "::warning::ImageMagick not found, using the 512px icon for all densities"; fi
 
           # أيقونة أندرويد 8+ التكيّفية الافتراضية تتجاهل ملفات PNG، لذلك نحذفها ونستخدم أيقونتنا في كل الإصدارات
           rm -f "$RES"/mipmap-anydpi-v26/ic_launcher.xml "$RES"/mipmap-anydpi-v26/ic_launcher_round.xml
@@ -103,7 +105,11 @@ jobs:
             dir="$RES/mipmap-${entry%%:*}"
             size="${entry##*:}"
             mkdir -p "$dir"
-            "$MAGICK" icon-512.png -resize "${size}x${size}" "$dir/ic_launcher.png"
+            if [ -n "$MAGICK" ]; then
+              "$MAGICK" icon-512.png -resize "${size}x${size}" "$dir/ic_launcher.png"
+            else
+              cp icon-512.png "$dir/ic_launcher.png"
+            fi
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
           done
 
@@ -111,7 +117,11 @@ jobs:
           GRADLE=android-app/android/app/build.gradle
           VERSION_NAME="${RELEASE_TAG#v}"
           sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/; s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" "$GRADLE"
-          grep -q "versionCode ${VERSION_CODE}" "$GRADLE" || { echo "::error::Could not set versionCode in $GRADLE"; exit 1; }
+          if ! grep -q "versionCode ${VERSION_CODE}" "$GRADLE"; then
+            echo "::error::Could not set versionCode in $GRADLE. Current version lines:"
+            grep -n "version" "$GRADLE" || true
+            exit 1
+          fi
 
       - name: Build APK
         env:
