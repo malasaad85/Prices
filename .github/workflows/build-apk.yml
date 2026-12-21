@@ -99,7 +99,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           APK_FILE=$(ls android-app/Nashra-Prices*.apk | head -n 1)
-          gh release create "$RELEASE_TAG" "$APK_FILE" \
-  --title "نشرة الأسعار $RELEASE_TAG" \
-  --notes "Mohammad Alasaad"
-
+                    gh release create "$RELEASE_TAG" "$APK_FILE" --title "Prices $RELEASE_TAG" --notes "Mohammad Alasaad"
