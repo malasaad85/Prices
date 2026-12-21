@@ -71,6 +71,9 @@ jobs:
               "url": "https://malasaad85.github.io/Prices/",
               "androidScheme": "https",
               "cleartext": false
+            },
+            "android": {
+              "adjustMarginsForEdgeToEdge": "force"
             }
           }
           EOF
