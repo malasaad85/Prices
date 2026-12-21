@@ -75,9 +75,17 @@ jobs:
           }
           EOF
 
-          # يفشل البناء بوضوح إن كان أحد الملفات ناقصاً من جذر المستودع
-          for f in index.html manifest.json sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+          # ملفان لازمان: الصفحة، والأيقونة التي نبني منها أيقونة التطبيق. غيابهما يوقف البناء بوضوح
+          for f in index.html icon-512.png; do
+            if [ ! -f "../$f" ]; then
+              echo "::error::Missing $f in the repository root"
+              exit 1
+            fi
             cp "../$f" www/
+          done
+          # الباقي اختياري داخل التطبيق (الصفحة تُحمَّل من GitHub Pages)، فيُنسخ إن وُجد مع تنبيه إن غاب
+          for f in manifest.json sw.js icon-192.png icon-maskable-512.png apple-touch-icon.png; do
+            if [ -f "../$f" ]; then cp "../$f" www/; else echo "::warning::$f not found in the repository root"; fi
           done
 
           npx cap add android
